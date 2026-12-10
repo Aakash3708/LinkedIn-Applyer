@@ -73,4 +73,4 @@ The PDF resume and job text are sent to the configured Gemini API. Review applic
 
 Run `node tests/backend.test.cjs`. Java 17 ShareProtocolTest is run by the offline CI workflow. These mocked fixtures do not validate live LinkedIn access, Google OAuth, actual email sending or real-device behavior. Source: backend/ (Apps Script), android/ (native share receiver), tests/ and .github/workflows/. See CHANGELOG.md and CONTRIBUTING.md.
 
-Copyright © 2026 Aakash Yadav. Licensed under [AGPL-3.0](LICENSE).
+Copyright © 2026 Aakash Yadav. See [LICENSE](LICENSE).
