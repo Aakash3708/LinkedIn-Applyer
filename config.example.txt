@@ -1,6 +1,6 @@
 # EXAMPLE ONLY. Replace the sample identity with your own.
 # Example primary Google deployment owner: aakashyadavdtu@gmail.com
-# Actual sender is determined by Google, not this comment.
+# Emails are sent by the Google account that owns the deployment.
 # Add individual keys under Apps Script > Project Settings > Script properties.
 CANDIDATE_NAME=Aakash Yadav
 CANDIDATE_LINKEDIN_URL=https://linkedin.com/in/aakashyadavdtu

@@ -1904,7 +1904,7 @@ function checkAccessSetup() {
   if (!/id\s*=\s*["']authSession["']/i.test(ownerHtml) ||
       !/id\s*=\s*["']authSession["']/i.test(submitterHtml) ||
       !submitterHtml.includes(probe) || ownerHtml.includes(probe)) {
-    throw new AppError('TEMPLATE_CHECK_FAILED', 'Index.html is missing the v2.3.1 session template. Replace both files.');
+    throw new AppError('TEMPLATE_CHECK_FAILED', 'Index.html is missing the session template. Replace Code.gs and Index.html with matching versions.');
   }
   console.log('Version: ' + APP.VERSION);
   console.log('OK: Owner and submitter HTML templates rendered.');
@@ -2226,7 +2226,7 @@ function applySharedLink(input) {
 }
 
 function validateAndroidShare_(input) {
-  // Never allow the optional OWNER_CHECK override for the signed share entry point.
+  // Signed Android requests always require the owner account.
   const active = String(Session.getActiveUser().getEmail() || '').toLowerCase();
   const owner = String(Session.getEffectiveUser().getEmail() || '').toLowerCase();
   if (!active || active !== owner) throw new AppError('FORBIDDEN', 'Sign in with the Google account that owns this app.');

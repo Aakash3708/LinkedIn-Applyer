@@ -36,7 +36,7 @@ public final class MainActivity extends Activity {
             root.setPadding(p,p+top,p,p+bottom); return insets;
         });
         TextView title = text(root, "LinkedIn Applyer", 26); title.setTextColor(0xff1266b1);
-        text(root, "One-time pairing · v2.2.0", 15);
+        text(root, "One-time pairing", 15);
         text(root, "1. Paste the private Apps Script deployment URL (/exec).", 16);
         endpoint = new EditText(this); endpoint.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI); endpoint.setSingleLine(true); endpoint.setHint("https://script.google.com/macros/s/…/exec"); endpoint.setText(store.endpoint()); root.addView(endpoint);
         text(root, "2. Copy the pairing key below and add it to Apps Script → Project Settings → Script Properties as ANDROID_SHARE_KEY.", 16);

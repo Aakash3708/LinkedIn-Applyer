@@ -256,7 +256,6 @@
       el.resumeLine.textContent = line + (s.resume.pdfCount > 1 ? ' The folder has ' + s.resume.pdfCount + ' PDFs.' : '');
     } else { el.resumeLine.textContent = ''; }
     if (s.historyUrl) { el.historyLink.href = s.historyUrl; el.historyLink.hidden = false; }
-    if (s.ownerCheckOff) showMessage('warn', 'The owner-only check is switched off in Script properties.', { more: 'Only keep it off if the web app access is set to "Only myself".' });
     if (s.ready && state.isOwner) checkAndroidShare();
   }
 

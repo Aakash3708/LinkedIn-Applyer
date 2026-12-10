@@ -2,7 +2,7 @@
 
 **Version 2.4.0** · Android 8.0+ (API 26)
 
-A self-hosted, personal job-application email assistant with an Android share target and Google Apps Script backend. Not affiliated with LinkedIn or Google. Not an Easy Apply bot: it reads publicly accessible hiring posts and sends emails from your own account, without logging into LinkedIn or bypassing access restrictions.
+LinkedIn Applyer helps you apply to jobs shared on LinkedIn directly from your phone or browser. It reads public hiring posts, drafts an email using your resume and Gemini, sends it from your Google account, and records the application in Google Sheets. It does not automate LinkedIn Easy Apply or bypass sign-in restrictions. This is an independent project, not affiliated with LinkedIn or Google.
 
 ## Features
 
@@ -19,7 +19,7 @@ Use only for genuine applications you intend to submit. Verify employers and rec
 
 1. Create a standalone project at https://script.google.com/ under your own primary sending Google account. Copy backend/Code.gs into Code.gs and backend/Index.html into an HTML file named Index. Show appsscript.json in Project Settings and copy the provided manifest. Adjust its timeZone if desired.
 2. Create a private Drive folder with your current PDF resume. Obtain your own Gemini API key. Select a currently supported model accepting PDF input and structured output; explicitly set GEMINI_MODEL. Availability depends on your API/account; verify with selfTest.
-3. Add these individual Script Properties in Project Settings (see config.example.txt). Replace all sample identity values with your own. The actual sender is the Google deployment owner.
+3. Add the following Script Properties in Project Settings (see [example configuration](config.example.txt)). Replace the example identity with your own. Emails are sent from the Google account that owns the deployment.
 
 | Property | Purpose |
 |---|---|
@@ -35,7 +35,7 @@ Use only for genuine applications you intend to submit. Verify employers and rec
 | APP_FAVICON_URL | Optional HTTPS icon URL |
 | DIAGNOSTIC_LINKS | Optional up to 20 public URLs separated by whitespace or commas |
 
-4. Run setup from the editor, authorize Google scopes, and run selfTest. Preserve history when upgrading. Keep Google account storage available; never make the history or resume folder public.
+4. Run `setup()` from the editor, authorize Google scopes, and run `selfTest()`. Preserve history when upgrading. Keep Google account storage available; never make the history or resume folder public.
 5. Deploy → New deployment → Web app → Execute as **Me** → Who has access **Only myself**. Open the /exec URL signed into the owner account; confirm Ready. Future updates: edit the same deployment and choose New version to retain the URL.
 
 The default deployment needs no custom OAuth client. The app has no hardcoded live applicant or sender defaults.
@@ -55,14 +55,14 @@ Create a Google Cloud OAuth Web application client with an authorized redirect U
 - GOOGLE_OAUTH_CLIENT_SECRET
 - GOOGLE_OAUTH_REDIRECT_URI
 
-Run checkAccessSetup. Deploy as **Me**, with access **Anyone with Google account**, never anonymously. The app's exact allowlist is a separate authorization layer. Test owner, submitter, unauthorized accounts and Android share. The second account does not need Drive or Gmail access. A remembered grant lasts seven days, or less if Google's temporary user key or configuration changes. Run revokeRememberedSignIn to revoke it. Do not share credentials.
+Run `checkAccessSetup()`. Deploy as **Me**, with access **Anyone with Google account**, never anonymously. The app's exact allowlist is a separate authorization layer. Test owner, submitter, unauthorized accounts and Android share. The second account does not need Drive or Gmail access. A remembered grant lasts seven days, or less if Google's temporary user key or configuration changes. Run `revokeRememberedSignIn()` to revoke it. Do not share credentials.
 
 ## Diagnostics and operation
 
-- selfTest checks configuration, resume, history read/edit permission, Gemini and Gmail quota.
-- diagnoseLinkedInLinks checks configured public URLs without sending email.
+- `selfTest()` checks configuration, resume, history read/edit permission, Gemini and Gmail quota.
+- `diagnoseLinkedInLinks()` checks configured public URLs without sending email.
 - Owner Web App → Recent applications → History write test appends/updates one labelled diagnostic-only row, ignored by duplicate checks. No application email is sent.
-- sendTestEmailToSelf deliberately sends an attachment test to the owner.
+- `sendTestEmailToSelf()` deliberately sends an attachment test to the owner.
 - Submit real applications only when ready to send. On UNKNOWN, check Gmail Sent and reconcile through Recent applications. Do not blindly retry. Restore storage or edit permission when history writes fail; never bypass duplicate safeguards.
 
 ## Privacy and limitations
@@ -71,6 +71,6 @@ The PDF resume and job text are sent to the configured Gemini API. Review applic
 
 ## Development
 
-Run `node tests/backend.test.cjs`. Java 17 ShareProtocolTest is run by the offline CI workflow. These mocked fixtures do not validate live LinkedIn access, Google OAuth, actual email sending or real-device behavior. Source: backend/ (Apps Script), android/ (native share receiver), tests/ and .github/workflows/. See CHANGELOG.md and CONTRIBUTING.md.
+Run `node tests/backend.test.cjs`. Java 17 ShareProtocolTest is run by the offline CI workflow. These mocked fixtures do not validate live LinkedIn access, Google OAuth, actual email sending or real-device behavior. Source: backend/ (Apps Script), android/ (native share receiver), tests/ and .github/workflows/. See [CHANGELOG.md](CHANGELOG.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Copyright © 2026 Aakash Yadav. See [LICENSE](LICENSE).
+Copyright © 2026 Aakash Yadav. [MIT License](LICENSE).
