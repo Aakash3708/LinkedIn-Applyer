@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<base target="_blank">
+<style>
+  :root {
+    --bg: #f2f5f4; --surface: #ffffff; --ink: #14202a; --muted: #4a5864; --line: #cfd8d5;
+    --brand: #0a5cbf; --brand-ink: #ffffff; --brand-soft: #e5eefa; --focus: #0a5cbf;
+    --ok-bg: #e2f3e8; --ok-ink: #10502a; --ok-bar: #1f8a4c;
+    --warn-bg: #fff1cf; --warn-ink: #5c3b00; --warn-bar: #c27d00;
+    --bad-bg: #fde6e6; --bad-ink: #7d1717; --bad-bar: #c0392b;
+    --info-bg: #e5eefa; --info-ink: #153a6b; --info-bar: #3a74c4;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f171d; --surface: #17232b; --ink: #e8eff3; --muted: #aebbc4; --line: #2c3b46;
+      --brand: #7ab6ff; --brand-ink: #06203f; --brand-soft: #1b2f44; --focus: #9cc8ff;
+      --ok-bg: #12301f; --ok-ink: #bfe8cf; --ok-bar: #4cbf7e;
+      --warn-bg: #3a2c0b; --warn-ink: #f6dca3; --warn-bar: #e0a22e;
+      --bad-bg: #3b1818; --bad-ink: #f6c3c3; --bad-bar: #ec7a6c;
+      --info-bg: #15283d; --info-ink: #bcd6f5; --info-bar: #6aa3e8;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
+  }
+  main { max-width: 560px; margin: 0 auto; padding: 16px 14px 56px; }
+  header.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 14px; }
+  h1 { font-size: 1.375rem; line-height: 1.25; margin: 0; font-weight: 650; letter-spacing: -0.01em; }
+  h2 { font-size: 1.0625rem; line-height: 1.3; margin: 0 0 6px; font-weight: 650; }
+  p { margin: 0 0 10px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+  .chip { flex: none; font-size: 0.8125rem; font-weight: 600; padding: 4px 10px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap; }
+  .chip-wait { background: var(--info-bg); color: var(--info-ink); }
+  .chip-ready { background: var(--ok-bg); color: var(--ok-ink); }
+  .chip-need { background: var(--warn-bg); color: var(--warn-ink); }
+  .chip-bad { background: var(--bad-bg); color: var(--bad-ink); }
+  label, .label { display: block; font-weight: 600; margin: 0 0 6px; }
+  .hint { color: var(--muted); font-size: 0.875rem; margin: 6px 0 0; }
+  input[type="url"], input[type="text"], textarea {
+    width: 100%; font: inherit; font-size: 1rem; color: var(--ink); background: var(--surface);
+    border: 1.5px solid #7d8c97; border-radius: 10px; padding: 12px; min-height: 48px; margin: 0;
+  }
+  textarea { min-height: 150px; resize: vertical; line-height: 1.45; }
+  input:focus-visible, textarea:focus-visible, button:focus-visible, summary:focus-visible, a:focus-visible {
+    outline: 3px solid var(--focus); outline-offset: 2px;
+  }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px; font: inherit; font-weight: 650;
+    min-height: 48px; padding: 10px 18px; border-radius: 10px; border: 1.5px solid var(--brand);
+    background: var(--surface); color: var(--brand); cursor: pointer; touch-action: manipulation;
+  }
+  .btn.primary { background: var(--brand); color: var(--brand-ink); width: 100%; margin-top: 12px; }
+  .btn.small { min-height: 44px; padding: 8px 14px; font-size: 0.9375rem; }
+  .btn[disabled] { opacity: 0.6; cursor: not-allowed; }
+  .spin { display: none; width: 18px; height: 18px; border-radius: 50%; border: 3px solid currentColor; border-right-color: transparent; animation: turn 0.8s linear infinite; }
+  .is-busy .spin { display: inline-block; }
+  @keyframes turn { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation: none; border-right-color: currentColor; } }
+  .msg { border-left: 5px solid; border-radius: 10px; padding: 12px 14px; margin: 14px 0 0; overflow-wrap: anywhere; }
+  .msg p { margin: 0; }
+  .msg .more { margin-top: 6px; font-size: 0.9375rem; }
+  .msg.ok { background: var(--ok-bg); color: var(--ok-ink); border-color: var(--ok-bar); }
+  .msg.warn { background: var(--warn-bg); color: var(--warn-ink); border-color: var(--warn-bar); }
+  .msg.bad { background: var(--bad-bg); color: var(--bad-ink); border-color: var(--bad-bar); }
+  .msg.info { background: var(--info-bg); color: var(--info-ink); border-color: var(--info-bar); }
+  .msg .ref { font-size: 0.8125rem; opacity: 0.85; margin-top: 6px; }
+  #progress { color: var(--muted); font-size: 0.9375rem; margin: 12px 0 0; }
+  #progress:empty { display: none; }
+  dl { margin: 10px 0 0; }
+  dt { font-size: 0.8125rem; font-weight: 600; color: var(--muted); margin-top: 10px; }
+  dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+  ul.notes { margin: 10px 0 0; padding-left: 20px; color: var(--muted); font-size: 0.9375rem; }
+  .choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .choices .btn { max-width: 100%; overflow-wrap: anywhere; text-align: left; }
+  details.recent { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 0 16px; }
+  details.recent summary { min-height: 52px; display: flex; align-items: center; font-weight: 650; cursor: pointer; }
+  details.recent[open] summary { border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+  #recentList { list-style: none; padding: 0; margin: 0; }
+  #recentList li { padding: 12px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+  #recentList li:last-child { border-bottom: 0; }
+  .row-top { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; }
+  .row-title { font-weight: 600; min-width: 0; }
+  .row-meta { color: var(--muted); font-size: 0.875rem; margin-top: 2px; }
+  .st { flex: none; font-size: 0.8125rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .st-SENT { background: var(--ok-bg); color: var(--ok-ink); }
+  .st-FAILED, .st-UNKNOWN { background: var(--bad-bg); color: var(--bad-ink); }
+  .st-BLOCKED, .st-DUPLICATE, .st-PROCESSING { background: var(--warn-bg); color: var(--warn-ink); }
+  .row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .recent-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 6px 0 14px; }
+  .foot { text-align: center; color: var(--muted); font-size: 0.8125rem; margin-top: 18px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  @media (min-width: 640px) { main { padding-top: 40px; } .card { padding: 22px; } .btn.primary { width: auto; min-width: 200px; } }
+  @media (max-height: 480px) and (orientation: landscape) { main { padding-top: 6px; } h1 { font-size: 1.125rem; } textarea { min-height: 96px; } header.top { margin-bottom: 8px; } }
+</style>
+</head>
+<body>
+<input type="hidden" id="authSession" value="<?= authToken ?>">
+<main id="app">
+  <header class="top">
+    <h1 id="pageTitle">Apply to a LinkedIn job</h1>
+    <span id="chip" class="chip chip-wait" role="status">Checking</span>
+  </header>
+
+  <section id="issues" class="msg warn" hidden aria-labelledby="issuesTitle">
+    <p id="issuesTitle"><strong>Finish setup before applying</strong></p>
+    <ul id="issuesList" class="notes"></ul>
+    <p class="more">Open the Apps Script project, fix the items above, run <strong>setup</strong> once, then reload this page.</p>
+  </section>
+
+  <section class="card" aria-labelledby="pageTitle">
+    <label for="jobLink">LinkedIn shared link</label>
+    <input id="jobLink" type="text" inputmode="url" enterkeyhint="go" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"
+           placeholder="https://lnkd.in/... or linkedin.com/posts/..." aria-describedby="linkHint resumeLine">
+    <p id="linkHint" class="hint">Paste a LinkedIn hiring post, job listing or shared short link. I read the post, write a short email from your resume, and send it from your Gmail.</p>
+    <p id="resumeLine" class="hint"></p>
+    <button id="applyBtn" class="btn primary" type="button" disabled><span class="spin" aria-hidden="true"></span><span id="applyLabel">Apply</span></button>
+    <p id="progress" aria-live="polite"></p>
+    <div id="statusRegion" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div id="alertRegion" role="alert" aria-atomic="true"></div>
+  </section>
+
+  <section id="manual" class="card" hidden aria-labelledby="manualTitle">
+    <h2 id="manualTitle">Paste the job description</h2>
+    <p id="manualHint" class="hint"></p>
+    <label for="manualText" class="sr-only">Job description</label>
+    <textarea id="manualText" autocomplete="off" spellcheck="false" aria-describedby="manualHint"></textarea>
+    <div id="choices" hidden>
+      <p class="label" style="margin-top:14px">Send to one of the addresses in the post</p>
+      <div id="choiceButtons" class="choices"></div>
+    </div>
+    <button id="continueBtn" class="btn primary" type="button"><span class="spin" aria-hidden="true"></span><span id="continueLabel">Continue</span></button>
+  </section>
+
+  <section id="result" class="card" hidden aria-labelledby="resultTitle">
+    <h2 id="resultTitle" tabindex="-1">Application details</h2>
+    <dl id="resultList"></dl>
+    <ul id="resultNotes" class="notes" hidden></ul>
+  </section>
+
+  <details id="recent" class="recent" hidden>
+    <summary>Recent applications</summary>
+    <div class="recent-tools">
+      <button id="recentRefresh" class="btn small" type="button">Refresh</button>
+      <button id="historyWriteTest" class="btn small" type="button">History write test</button>
+      <a id="historyLink" href="#" target="_blank" rel="noopener noreferrer" hidden>Open full history sheet</a>
+    </div>
+    <p id="recentEmpty" class="hint" hidden>Nothing here yet.</p>
+    <ul id="recentList"></ul>
+  </details>
+
+  <p class="foot"><span>Private to authorized Google accounts.</span> <span id="version"></span></p>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var authToken = document.getElementById('authSession').value;
+  document.getElementById('authSession').remove();
+  var $ = function (id) { return document.getElementById(id); };
+  var el = {
+    chip: $('chip'), issues: $('issues'), issuesList: $('issuesList'), link: $('jobLink'), apply: $('applyBtn'), applyLabel: $('applyLabel'),
+    resumeLine: $('resumeLine'), progress: $('progress'), statusRegion: $('statusRegion'), alertRegion: $('alertRegion'),
+    manual: $('manual'), manualTitle: $('manualTitle'), manualHint: $('manualHint'), manualText: $('manualText'), choices: $('choices'),
+    choiceButtons: $('choiceButtons'), cont: $('continueBtn'), contLabel: $('continueLabel'),
+    result: $('result'), resultTitle: $('resultTitle'), resultList: $('resultList'), resultNotes: $('resultNotes'),
+    recent: $('recent'), recentList: $('recentList'), recentEmpty: $('recentEmpty'), recentRefresh: $('recentRefresh'), historyLink: $('historyLink'), version: $('version')
+  };
+  var WATCHDOG_MS = 150000;
+  var state = { ready: false, busy: false, runId: 0, pendingUrl: '', timers: [], isOwner: false };
+
+  function h(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = String(text);
+    return n;
+  }
+  function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
+  function api() { return window.google && window.google.script && window.google.script.run ? window.google.script.run : null; }
+  function reduceMotion() { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  function nudge(node) {
+    setTimeout(function () {
+      try { node.scrollIntoView({ block: 'center', behavior: reduceMotion() ? 'auto' : 'smooth' }); } catch (e) { node.scrollIntoView(); }
+    }, 350);
+  }
+
+  // ---------- messages ----------
+  function clearMessages() { clear(el.statusRegion); clear(el.alertRegion); el.progress.textContent = ''; }
+  function showMessage(kind, text, extra) {
+    var region = kind === 'bad' ? el.alertRegion : el.statusRegion;
+    clear(el.statusRegion); clear(el.alertRegion);
+    var box = h('div', 'msg ' + kind);
+    box.appendChild(h('p', '', text));
+    if (extra && extra.more) box.appendChild(h('p', 'more', extra.more));
+    if (extra && extra.ref) box.appendChild(h('p', 'ref', 'Reference ' + extra.ref));
+    region.appendChild(box);
+    return box;
+  }
+
+  // ---------- busy / progress ----------
+  function stopTimers() { state.timers.forEach(clearTimeout); state.timers = []; }
+  function setBusy(on, which) {
+    state.busy = on;
+    el.apply.disabled = on || !state.ready;
+    el.cont.disabled = on;
+    Array.prototype.forEach.call(el.choiceButtons.children, function (b) { b.disabled = on; });
+    el.apply.classList.toggle('is-busy', on && which !== 'continue');
+    el.cont.classList.toggle('is-busy', on && which === 'continue');
+    el.applyLabel.textContent = on && which !== 'continue' ? 'Working' : 'Apply';
+    el.contLabel.textContent = on && which === 'continue' ? 'Working' : 'Continue';
+    $('app').setAttribute('aria-busy', on ? 'true' : 'false');
+  }
+  function startProgress() {
+    el.progress.textContent = 'Working. Please keep this page open.';
+    state.timers.push(setTimeout(function () { el.progress.textContent = 'Still working. This can take up to a minute.'; }, 12000));
+    state.timers.push(setTimeout(onStuck, WATCHDOG_MS));
+  }
+  function onStuck() {
+    setBusy(false);
+    el.progress.textContent = '';
+    showMessage('warn', 'This is taking longer than usual.', { more: 'Do not tap Apply again yet. Check application history from the owner account before retrying.' });
+    el.recent.open = true; loadRecent();
+  }
+
+  // ---------- status ----------
+  function setChip(kind, text) { el.chip.className = 'chip chip-' + kind; el.chip.textContent = text; }
+  function loadStatus() {
+    var run = api();
+    if (!run) { setChip('bad', 'Offline'); showMessage('bad', 'This page is not connected to the app. Open it from your web app link.'); return; }
+    run.withSuccessHandler(onStatus).withFailureHandler(function () {
+      setChip('bad', 'Offline');
+      showMessage('bad', 'I could not reach the app to check its status.', { more: 'Reload the page. If it keeps happening, open the web app link again while signed in to your Google account.' });
+    }).getAppStatus(authToken);
+  }
+  function onStatus(s) {
+    if (!s || s.ok === false) { setChip('bad', 'Not available'); showMessage('bad', (s && s.message) || 'The app is not available.', { ref: s && s.ref }); return; }
+    state.ready = !!s.ready;
+    state.isOwner = s.role === 'owner';
+    el.recent.hidden = !state.isOwner;
+    el.version.textContent = s.version ? 'Version ' + s.version : '';
+    clear(el.issuesList);
+    (s.issues || []).forEach(function (i) { el.issuesList.appendChild(h('li', '', i)); });
+    el.issues.hidden = !(s.issues && s.issues.length);
+    setChip(s.ready ? 'ready' : 'need', s.ready ? 'Ready' : 'Needs setup');
+    el.apply.disabled = state.busy || !state.ready;
+    if (s.resume) {
+      var line = 'Resume to attach: ' + s.resume.name + ', updated ' + s.resume.modified + '.';
+      el.resumeLine.textContent = line + (s.resume.pdfCount > 1 ? ' The folder has ' + s.resume.pdfCount + ' PDFs.' : '');
+    } else { el.resumeLine.textContent = ''; }
+    if (s.historyUrl) { el.historyLink.href = s.historyUrl; el.historyLink.hidden = false; }
+    if (s.ownerCheckOff) showMessage('warn', 'The owner-only check is switched off in Script properties.', { more: 'Only keep it off if the web app access is set to "Only myself".' });
+    if (s.ready && state.isOwner) checkAndroidShare();
+  }
+
+  // A regular URL parameter never authorizes sending. Only a signed Android share does.
+  function checkAndroidShare() {
+    if (state.shareChecked) return;
+    state.shareChecked = true;
+    if (!window.google || !google.script || !google.script.url) return;
+    google.script.url.getLocation(function (loc) {
+      var q = loc && loc.parameter || {};
+      if (q.shareVersion !== '1' || !q.link || !q.ts || !q.nonce || !q.sig) return;
+      if (state.busy) return;
+      el.link.value = q.link;
+      state.pendingUrl = ''; hideManual(); hideResult();
+      run({ shareVersion: '1', text: q.link, ts: q.ts, nonce: q.nonce, sig: q.sig }, 'apply');
+      // Avoid leaving a reusable signed envelope in the visible browser address when possible.
+      try { google.script.history.replace({}, {}, ''); } catch (e) {}
+    });
+  }
+
+  // ---------- apply ----------
+  function applyClicked() {
+    if (state.busy) return;
+    var v = el.link.value.trim();
+    if (!v) { showMessage('warn', 'Paste a LinkedIn shared link first.'); el.link.focus(); return; }
+    state.pendingUrl = '';
+    hideManual(); hideResult();
+    run({ text: v }, 'apply');
+  }
+  function continueClicked(preferred) {
+    if (state.busy) return;
+    var desc = el.manualText.value.trim();
+    var payload;
+    if (state.pendingUrl) payload = { text: state.pendingUrl, description: desc };
+    else payload = { description: desc };
+    if (preferred) payload.preferredRecipient = preferred;
+    if (!desc && !preferred) { showMessage('warn', 'Paste the job description first.'); el.manualText.focus(); return; }
+    run(payload, 'continue');
+  }
+  function run(payload, which) {
+    var runApi = api();
+    if (!runApi) { showMessage('bad', 'This page is not connected to the app. Reload it from your web app link.'); return; }
+    state.runId += 1;
+    var mine = state.runId;
+    clearMessages(); stopTimers(); setBusy(true, which); startProgress();
+    var call = runApi.withSuccessHandler(function (res) { if (mine === state.runId) route(res); })
+      .withFailureHandler(function () { if (mine === state.runId) onTransportFailure(); });
+    if (payload.shareVersion === '1') call.applySharedLink(payload);
+    else call.applyToJob(payload, authToken);
+  }
+  function onTransportFailure() {
+    stopTimers(); setBusy(false); el.progress.textContent = '';
+    showMessage('bad', 'The connection to the app was lost or the app stopped. Your application may or may not have gone through.',
+      { more: 'Do not tap Apply again yet. Check Recent applications from the owner account before retrying.' });
+    el.recent.open = true; loadRecent();
+  }
+
+  function route(res) {
+    stopTimers(); setBusy(false); clearMessages();
+    if (!res || typeof res !== 'object') { showMessage('bad', 'The app sent an unexpected reply. Open Recent applications to check what happened.'); return; }
+    var more = res.warnings && res.warnings.length && res.status !== 'SENT' ? res.warnings.join(' ') : '';
+    switch (res.status) {
+      case 'SENT': showSent(res); return;
+      case 'NEEDS_DESCRIPTION':
+        state.pendingUrl = /^https?:\/\//.test(res.jobUrl || '') ? res.jobUrl : '';
+        showMessage('warn', res.message);
+        openManual('Paste the job description', 'Open the post or job on LinkedIn, copy the hiring text, and paste it here. Add the recruiter\'s email if the post lists one.', '', null);
+        return;
+      case 'BLOCKED':
+        showMessage('warn', res.message, { more: more, ref: res.ref });
+        if (res.jobText || (res.candidates && res.candidates.length)) {
+          if (/^https?:\/\//.test(res.jobUrl || '')) state.pendingUrl = res.jobUrl;
+          openManual(res.candidates && res.candidates.length ? 'Choose where to send it' : 'Add the recruiter\'s email',
+            res.candidates && res.candidates.length ? 'Tap an address below, or edit the text and tap Continue.' : 'Add the email address anywhere in the text, then tap Continue.',
+            res.jobText || '', res.candidates || null);
+        }
+        return;
+      case 'DUPLICATE': showMessage('info', res.message, { more: res.existing && res.existing.recipient ? 'Earlier email went to ' + res.existing.recipient + '.' : '' }); return;
+      case 'UNKNOWN': showMessage('bad', res.message, { more: more, ref: res.ref }); el.recent.open = true; loadRecent(); return;
+      default: showMessage('bad', res.message || 'Something went wrong. Nothing was sent.', { more: more, ref: res.ref });
+    }
+  }
+
+  // ---------- manual panel ----------
+  function openManual(title, hint, text, candidates) {
+    el.manualTitle.textContent = title; el.manualHint.textContent = hint;
+    el.manualText.value = text || '';
+    clear(el.choiceButtons);
+    if (candidates && candidates.length) {
+      candidates.forEach(function (addr) {
+        var b = h('button', 'btn small', addr); b.type = 'button';
+        b.addEventListener('click', function () { continueClicked(addr); });
+        el.choiceButtons.appendChild(b);
+      });
+      el.choices.hidden = false;
+    } else { el.choices.hidden = true; }
+    el.manual.hidden = false;
+    try { el.manualText.focus({ preventScroll: true }); } catch (e) { el.manualText.focus(); }
+    if (text) { el.manualText.setSelectionRange(text.length, text.length); el.manualText.scrollTop = el.manualText.scrollHeight; }
+    nudge(el.manual);
+  }
+  function hideManual() { el.manual.hidden = true; el.manualText.value = ''; clear(el.choiceButtons); el.choices.hidden = true; }
+
+  // ---------- result ----------
+  function addRow(dl, term, value) {
+    if (!value) return;
+    dl.appendChild(h('dt', '', term)); dl.appendChild(h('dd', '', value));
+  }
+  function hideResult() { el.result.hidden = true; clear(el.resultList); clear(el.resultNotes); el.resultNotes.hidden = true; }
+  function showSent(res) {
+    var warn = res.warnings && res.warnings.length;
+    showMessage(warn && /history/i.test(res.message) ? 'warn' : 'ok', res.message);
+    clear(el.resultList);
+    addRow(el.resultList, 'Job', [res.role, res.company].filter(Boolean).join(' at ') || 'Not stated in the post');
+    addRow(el.resultList, 'Sent to', res.recipient);
+    if (res.cc && res.cc.length) addRow(el.resultList, 'CC', res.cc.join(', '));
+    addRow(el.resultList, 'Subject', res.subject);
+    if (res.resume) addRow(el.resultList, 'Resume attached', res.resume.name + ' (updated ' + res.resume.modified + ')');
+    addRow(el.resultList, 'Sent from', res.from);
+    addRow(el.resultList, 'How you match', res.fitSummary);
+    clear(el.resultNotes);
+    (res.warnings || []).forEach(function (w) { el.resultNotes.appendChild(h('li', '', w)); });
+    el.resultNotes.hidden = !(res.warnings && res.warnings.length);
+    el.result.hidden = false; hideManual(); el.link.value = '';
+    el.resultTitle.focus({ preventScroll: true }); nudge(el.result);
+    if (el.recent.open) loadRecent();
+  }
+
+  // ---------- recent applications ----------
+  var LABEL = { SENT: 'Sent', FAILED: 'Failed', BLOCKED: 'Blocked', DUPLICATE: 'Duplicate', UNKNOWN: 'Unknown', PROCESSING: 'Processing' };
+  function loadRecent() {
+    if (!state.isOwner) return;
+    var runApi = api(); if (!runApi) return;
+    el.recentRefresh.disabled = true;
+    runApi.withSuccessHandler(function (r) { el.recentRefresh.disabled = false; renderRecent(r); })
+      .withFailureHandler(function () {
+        el.recentRefresh.disabled = false; clear(el.recentList); el.recentEmpty.hidden = false; el.recentEmpty.textContent = 'I could not load recent applications. Try Refresh.';
+      }).getRecentApplications(authToken);
+  }
+  function renderRecent(r) {
+    clear(el.recentList);
+    if (!r || r.ok === false) { el.recentEmpty.hidden = false; el.recentEmpty.textContent = (r && r.message) || 'I could not load recent applications.'; return; }
+    el.recentEmpty.hidden = r.items.length > 0; el.recentEmpty.textContent = 'Nothing here yet.';
+    r.items.forEach(function (it) {
+      var li = h('li');
+      var top = h('div', 'row-top');
+      top.appendChild(h('span', 'row-title', [it.role, it.company].filter(Boolean).join(' at ') || '(no title yet)'));
+      top.appendChild(h('span', 'st st-' + it.status, LABEL[it.status] || it.status));
+      li.appendChild(top);
+      var meta = [it.when, it.recipient].filter(Boolean).join('  -  ');
+      if (meta) li.appendChild(h('div', 'row-meta', meta));
+      if (it.note) li.appendChild(h('div', 'row-meta', it.note));
+      if (it.canResolve) {
+        li.appendChild(h('div', 'row-meta', 'Check your Gmail Sent folder, then choose:'));
+        var acts = h('div', 'row-actions');
+        acts.appendChild(resolveButton('It is in Sent', 'SENT', it.id));
+        acts.appendChild(resolveButton('Not in Sent', 'NOT_SENT', it.id));
+        li.appendChild(acts);
+      }
+      el.recentList.appendChild(li);
+    });
+  }
+  function resolveButton(label, outcome, id) {
+    var b = h('button', 'btn small', label); b.type = 'button';
+    var armed = false, t = null;
+    b.addEventListener('click', function () {
+      if (!armed) {
+        armed = true; b.textContent = 'Tap again to confirm';
+        t = setTimeout(function () { armed = false; b.textContent = label; }, 5000); return;
+      }
+      clearTimeout(t); b.disabled = true;
+      var runApi = api(); if (!runApi) return;
+      runApi.withSuccessHandler(function (r) {
+        showMessage(r && r.ok ? 'ok' : 'warn', (r && r.message) || 'Done.'); loadRecent();
+      }).withFailureHandler(function () { b.disabled = false; showMessage('bad', 'I could not update that entry. Try again.'); }).resolveUnknown(id, outcome, authToken);
+    });
+    return b;
+  }
+
+  // ---------- wiring ----------
+  el.apply.addEventListener('click', applyClicked);
+  el.cont.addEventListener('click', function () { continueClicked(''); });
+  el.link.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); applyClicked(); } });
+  el.link.addEventListener('focus', function () { nudge(el.link); });
+  el.manualText.addEventListener('focus', function () { nudge(el.manualText); });
+  el.recentRefresh.addEventListener('click', loadRecent);
+  $('historyWriteTest').addEventListener('click', function () {
+    if (!state.isOwner || state.busy || !window.confirm('Test history append and update? One labelled diagnostic row will remain. No email will be sent.')) return;
+    var button = $('historyWriteTest'), runApi = api();
+    if (!runApi) return;
+    button.disabled = true;
+    runApi.withSuccessHandler(function (r) {
+      button.disabled = false;
+      showMessage(r && r.ok ? 'ok' : 'bad', (r && r.message) || 'No test result received.', {ref:r && r.ref});
+    }).withFailureHandler(function () {
+      button.disabled = false;
+      showMessage('bad', 'History test connection failed. No application email was requested.');
+    }).diagnoseHistoryWrite(authToken);
+  });
+  el.recent.addEventListener('toggle', function () { if (el.recent.open) loadRecent(); });
+  // Remove OAuth callback parameters from the address bar; never put a session token in a URL.
+  if (authToken) { try { google.script.history.replace({}, {}, ''); } catch (e) {} }
+  loadStatus();
+})();
+</script>
+</body>
+</html>

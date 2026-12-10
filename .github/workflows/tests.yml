@@ -1,0 +1,21 @@
+name: Offline regression tests
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: node tests/backend.test.cjs
+      - run: |
+          mkdir -p /tmp/share-tests
+          javac -d /tmp/share-tests android/app/src/main/java/com/personal/linkedinapplyer/ShareProtocol.java tests/ShareProtocolTest.java
+          java -cp /tmp/share-tests com.personal.linkedinapplyer.ShareProtocolTest
