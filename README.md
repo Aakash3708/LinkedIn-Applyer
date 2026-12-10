@@ -1,6 +1,6 @@
 # LinkedIn Applyer
 
-**Version 2.4.0** · MIT · Android 8.0+ (API 26)
+**Version 2.4.0** · Android 8.0+ (API 26)
 
 A self-hosted, personal job-application email assistant with an Android share target and Google Apps Script backend. Not affiliated with LinkedIn or Google. Not an Easy Apply bot: it reads publicly accessible hiring posts and sends emails from your own account, without logging into LinkedIn or bypassing access restrictions.
 
@@ -71,4 +71,6 @@ The PDF resume and job text are sent to the configured Gemini API. Review applic
 
 ## Development
 
-Run `node tests/backend.test.cjs`. Java 17 ShareProtocolTest is run by the offline CI workflow. These mocked fixtures do not validate live LinkedIn access, Google OAuth, actual email sending or real-device behavior. Source: backend/ (Apps Script), android/ (native share receiver), tests/ and .github/workflows/. See CHANGELOG.md and CONTRIBUTING.md. MIT license.
+Run `node tests/backend.test.cjs`. Java 17 ShareProtocolTest is run by the offline CI workflow. These mocked fixtures do not validate live LinkedIn access, Google OAuth, actual email sending or real-device behavior. Source: backend/ (Apps Script), android/ (native share receiver), tests/ and .github/workflows/. See CHANGELOG.md and CONTRIBUTING.md.
+
+Copyright © 2026 Aakash Yadav. Licensed under [AGPL-3.0](LICENSE).
