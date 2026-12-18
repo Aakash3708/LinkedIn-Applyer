@@ -4,6 +4,37 @@
 
 LinkedIn Applyer helps you apply to jobs shared on LinkedIn directly from your phone or browser. It reads public hiring posts, drafts an email using your resume and Gemini, sends it from your Google account, and records the application in Google Sheets. It does not automate LinkedIn Easy Apply or bypass sign-in restrictions. This is an independent project, not affiliated with LinkedIn or Google.
 
+## Draft with your assistant
+
+Ask your assistant to compare a hiring post with your resume, flag missing evidence and draft an email. No extra model key is needed. For delivery, paste the original post and draft JSON into **Review assistant draft** in your own web app. Check the actual recipients, claims and PDF before confirming. Only this flow adds a review step. The original Apply button and Android behavior are unchanged.
+
+[Install and try the demo](ASSISTANTS.md) · [Privacy and terms](PRIVACY.md) · [Publication checklist](ASSISTANTS.md#publication-checklist)
+
+```mermaid
+flowchart TD
+  A[Post and resume] --> H[Host assistant and skill]
+  H <-->|Optional local stdio| M[Applyer MCP]
+  H -->|User copies draft and original post| R[Owner preview]
+  R -->|Confirm| G[Apps Script delivery checks]
+  B[Android share or browser Apply] --> D[Gemini drafting]
+  D --> G
+  P[Private Drive PDF] --> R
+  P --> D
+  G <--> S[Sheets history]
+  G --> E[Owner MailApp]
+```
+
+| Client | Installation | Evidence |
+|---|---|---|
+| ChatGPT | Skills-only plugin, desktop marketplace where enabled | Shared Codex package, ChatGPT untested |
+| Codex | Local plugin marketplace or stdio | CLI plugin installed locally |
+| Claude.ai / Cowork | Skill ZIP or plugin where enabled | Package prepared, UI untested |
+| Claude Code | Plugin marketplace or stdio | Strict plugin and marketplace validation |
+| Claude Desktop | Local MCP bundle | Manifest and unpacked server tested |
+| VS Code with Copilot, Cursor, other stdio hosts | Node 22+ and JSON configuration | SDK client tested, individual hosts untested |
+| Android and web | Existing setup below | Offline regression tests |
+
+
 ## Features
 
 - LinkedIn posts, jobs and shortlinks, with manual job-text fallback.
