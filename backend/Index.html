@@ -261,7 +261,7 @@
     clear(el.issuesList);
     (s.issues || []).forEach(function (i) { el.issuesList.appendChild(h('li', '', i)); });
     el.issues.hidden = !(s.issues && s.issues.length);
-    setChip(s.ready ? 'ready' : 'need', s.ready ? 'Ready' : 'Needs setup');
+    setChip(s.ready || s.assistantReady ? 'ready' : 'need', s.ready ? 'Ready' : s.assistantReady ? 'Assistant only' : 'Needs setup');
     el.apply.disabled = state.busy || !state.ready;
     if (s.resume) {
       var line = 'Resume to attach: ' + s.resume.name + ', updated ' + s.resume.modified + '.';

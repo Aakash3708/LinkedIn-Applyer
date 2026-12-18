@@ -176,7 +176,7 @@ function getAppStatus(authToken) {
     }
     if (principal.role !== 'owner') return { ok: true, ready: issues.length === 0, issues: issues.length ? ['The owner needs to finish app setup.'] : [], role: 'submitter', version: APP.VERSION };
     return {
-      ok: true, role: 'owner', ready: issues.length === 0, issues: issues, resume: resume,
+      ok: true, role: 'owner', ready: issues.length === 0, assistantReady: !cfg.apiKey && issues.length === 1, issues: issues, resume: resume,
       historyUrl: cfg.historyId ? 'https://docs.google.com/spreadsheets/d/' + cfg.historyId + '/edit' : '',
       ownerCheckOff: !cfg.ownerCheck, model: cfg.model, version: APP.VERSION
     };
