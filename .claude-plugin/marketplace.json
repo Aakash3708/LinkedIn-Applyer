@@ -1,0 +1,15 @@
+{
+  "description": "Resume-grounded application drafting for personal use.",
+  "name": "applyer-tools",
+  "owner": {
+    "name": "Aakash Yadav",
+    "url": "https://github.com/Aakash3708"
+  },
+  "plugins": [
+    {
+      "name": "applyer",
+      "source": "./plugin",
+      "description": "Compare a hiring post with your resume and draft a factual application for manual review."
+    }
+  ]
+}

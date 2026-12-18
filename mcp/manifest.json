@@ -1,0 +1,16 @@
+{
+  "manifest_version": "0.3",
+  "name": "applyer",
+  "display_name": "Applyer",
+  "version": "1.0.0",
+  "description": "Check resume evidence and format application drafts locally. No sending or account access.",
+  "author": {"name": "Aakash Yadav"},
+  "license": "MIT",
+  "homepage": "https://github.com/Aakash3708/LinkedIn-Applyer",
+  "server": {
+    "type": "node",
+    "entry_point": "server.mjs",
+    "mcp_config": {"command": "node", "args": ["${__dirname}/server.mjs"]}
+  },
+  "compatibility": {"runtimes": {"node": ">=22"}}
+}

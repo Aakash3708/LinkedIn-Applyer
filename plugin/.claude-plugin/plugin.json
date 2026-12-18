@@ -1,0 +1,17 @@
+{
+  "name": "applyer",
+  "version": "1.0.0",
+  "description": "Compare a hiring post with your resume and draft a factual application for manual review.",
+  "author": {
+    "name": "Aakash Yadav",
+    "url": "https://github.com/Aakash3708"
+  },
+  "homepage": "https://github.com/Aakash3708/LinkedIn-Applyer",
+  "repository": "https://github.com/Aakash3708/LinkedIn-Applyer",
+  "license": "MIT",
+  "icon": "./assets/logo.png",
+  "documentationUrl": "https://github.com/Aakash3708/LinkedIn-Applyer/blob/main/ASSISTANTS.md",
+  "supportUrl": "https://github.com/Aakash3708/LinkedIn-Applyer/issues",
+  "privacyPolicyUrl": "https://github.com/Aakash3708/LinkedIn-Applyer/blob/main/PRIVACY.md",
+  "termsOfServiceUrl": "https://github.com/Aakash3708/LinkedIn-Applyer/blob/main/PRIVACY.md#terms"
+}

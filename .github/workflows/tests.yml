@@ -15,6 +15,13 @@ jobs:
           distribution: temurin
           java-version: '17'
       - run: node tests/backend.test.cjs
+      - run: node tests/assistant.test.cjs
+      - run: npm ci --prefix mcp --ignore-scripts && npm test --prefix mcp
+      - run: bash tests/package.sh "$RUNNER_TEMP/packages"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Applyer-assistants
+          path: ${{ runner.temp }}/packages
       - run: |
           mkdir -p /tmp/share-tests
           javac -d /tmp/share-tests android/app/src/main/java/com/personal/linkedinapplyer/ShareProtocol.java tests/ShareProtocolTest.java

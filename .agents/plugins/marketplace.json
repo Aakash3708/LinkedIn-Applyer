@@ -1,0 +1,20 @@
+{
+  "name": "applyer-tools",
+  "interface": {
+    "displayName": "Applyer Tools"
+  },
+  "plugins": [
+    {
+      "name": "applyer",
+      "source": {
+        "source": "local",
+        "path": "./plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
