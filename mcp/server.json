@@ -1,0 +1,8 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Aakash3708/applyer",
+  "description": "Check resume evidence and prepare one application for private owner review.",
+  "repository": {"url":"https://github.com/Aakash3708/LinkedIn-Applyer","source":"github"},
+  "version": "1.0.0",
+  "packages": [{"registryType":"npm","identifier":"@aakash3708/applyer-mcp","version":"1.0.0","runtimeHint":"npx","transport":{"type":"stdio"}}]
+}

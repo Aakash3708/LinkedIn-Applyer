@@ -1,0 +1,31 @@
+{
+  "name": "applyer",
+  "version": "1.0.0",
+  "description": "Compare a hiring post with your resume and draft a factual application for manual review.",
+  "author": {
+    "name": "Aakash Yadav",
+    "url": "https://github.com/Aakash3708"
+  },
+  "homepage": "https://github.com/Aakash3708/LinkedIn-Applyer",
+  "repository": "https://github.com/Aakash3708/LinkedIn-Applyer",
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Applyer",
+    "shortDescription": "Draft a job application",
+    "longDescription": "Compare a hiring post with your resume and draft a factual application for manual review. Verify recipients, preview the Drive attachment and approve delivery in your private Google Apps Script deployment. Drafting alone requires no setup.",
+    "developerName": "Aakash Yadav",
+    "category": "Productivity",
+    "capabilities": ["Compare resume evidence", "Draft an application"],
+    "websiteURL": "https://github.com/Aakash3708/LinkedIn-Applyer",
+    "supportURL": "https://github.com/Aakash3708/LinkedIn-Applyer/issues",
+    "privacyPolicyURL": "https://github.com/Aakash3708/LinkedIn-Applyer/blob/main/PRIVACY.md",
+    "termsOfServiceURL": "https://github.com/Aakash3708/LinkedIn-Applyer/blob/main/PRIVACY.md#terms",
+    "defaultPrompt": [
+      "Compare my resume with this job post and draft an application."
+    ],
+    "composerIcon": "./assets/logo.png",
+    "logo": "./assets/logo.png",
+    "brandColor": "#1266B1"
+  }
+}

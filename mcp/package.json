@@ -1,0 +1,27 @@
+{
+  "name": "@aakash3708/applyer-mcp",
+  "version": "1.0.0",
+  "description": "Review job requirements and prepare a LinkedIn Applyer email draft without sending.",
+  "scripts": {
+    "test": "node --test test.mjs"
+  },
+  "author": "Aakash Yadav",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "zod": "4.6.7"
+  },
+  "mcpName": "io.github.Aakash3708/applyer",
+  "bin": {
+    "applyer-mcp": "server.mjs"
+  },
+  "files": [
+    "server.mjs",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": "https://github.com/Aakash3708/LinkedIn-Applyer"
+}
