@@ -163,7 +163,7 @@ function getAppStatus(authToken) {
     const cfg = readConfig_();
     const issues = [];
     try { candidate_(); } catch (e) { issues.push(e instanceof AppError ? e.userMessage : 'Applicant configuration is invalid.'); }
-    if (!cfg.apiKey) issues.push('Gemini API key is missing. Add GEMINI_API_KEY in Project Settings, then Script properties.');
+    if (!cfg.apiKey) issues.push('Gemini Apply needs GEMINI_API_KEY. Assistant drafts work without it.');
     if (!cfg.folderId) issues.push('Resume folder is not set. Add RESUME_FOLDER_ID in Script properties.');
     if (!cfg.historyId) issues.push('History sheet is not set up. Run setup() once from the Apps Script editor.');
     let resume = null;
@@ -275,29 +275,94 @@ function applyFlow_(input) {
   };
   const candidates = extractEmailCandidates_(job.description, ownEmail);
 
+  return deliverApplication_(cfg, ownEmail, base, null, candidates, req, job);
+}
+
+// The owner supplies the original post separately from the untrusted assistant output.
+function assistantReview_(post, raw) {
+  const cfg = requireConfig_(true);
+  const from = Session.getEffectiveUser().getEmail().toLowerCase();
+  function reject(message) { throw new AppError('INVALID_DRAFT', message); }
+  if (typeof post !== 'string' || post.trim().length < 60 || post.length > LIMITS.MAX_INPUT_CHARS ||
+      typeof raw !== 'string' || raw.length > 16000) reject('Paste the complete post and draft JSON.');
+  let d;
+  try { d = JSON.parse(raw); } catch (_) { reject('Paste just the JSON object without code fences.'); }
+  if (!d || !Array.isArray(d.cc) || d.cc.length > LIMITS.MAX_CC) reject('Check the draft and CC list.');
+  function field(s, max, multiline) {
+    if (typeof s !== 'string' || !s.trim() || s.length > max || /[\x00-\x09\x0b-\x1f\x7f-\x9f\u200b-\u200f\u2028-\u202e\u2066-\u2069\ufeff]/.test(s) ||
+        (!multiline && s.includes('\n'))) reject('Check empty, oversized or hidden characters in draft fields.');
+    return s.trim();
+  }
+  const allowed = extractEmailCandidates_(post, from).map(c => c.email);
+  const addresses = [d.to].concat(d.cc).map(a => field(a, 254).toLowerCase());
+  const recipient = addresses[0], cc = addresses.slice(1);
+  if (addresses.some((a,i) => !allowed.includes(a) || addresses.indexOf(a) !== i) ||
+      cc.some(a => domainOf_(a) !== domainOf_(recipient) || POLICY.FREE_MAIL_DOMAINS.includes(domainOf_(a))))
+    reject('Verify unique addresses in the original post. CC must share a business domain with To.');
+  const subject = field(d.subject, LIMITS.SUBJECT_MAX);
+  if (!isAcceptableSubject_(subject)) reject('Use a plain subject without links or placeholders.');
+  const email = { recipient, cc, subject, body: field(d.body, 6000, true), notes: [] };
+  const gen = { role: field(d.role, 120), company: field(d.company, 120), fitSummary: field(d.fit, 600) };
+  const contentHash = tokenHash_(post);
+  const base = { jobKey: 'txt:' + contentHash.slice(0,24), contentHash, jobUrl: '(pasted text)',
+    source: 'assistant', company: gen.company, role: gen.role };
+  const resume = loadResume_(cfg.folderId);
+  const preview = { from, sender: candidate_().name, role: gen.role, company: gen.company, fit: gen.fitSummary,
+    to: recipient, cc, subject, attachment: resume.blob.getName(), updated: resume.modifiedLabel,
+    sha256: resume.sha256, warnings: resume.warnings, body: email.body };
+  return { base, email, gen, resume, preview, fingerprint: sha256Hex_(JSON.stringify([base, preview])) };
+}
+
+function previewAssistant(post, raw, token) {
+  return guard_('previewAssistant', function () {
+    assertOwnerSession_(token);
+    const review = assistantReview_(post, raw);
+    if (findConflict_(openHistory_().rows, review.base, Date.now()))
+      throw new AppError('DUPLICATE', 'Already recorded. Check Recent applications.');
+    const ticket = authRandom_();
+    CacheService.getScriptCache().put(authCacheKey_('review', ticket), review.fingerprint, 300);
+    return { ok: true, preview: review.preview, ticket };
+  });
+}
+
+function confirmAssistant(post, raw, ticket, token) {
+  return guard_('confirmAssistant', function () {
+    assertOwnerSession_(token);
+    const review = assistantReview_(post, raw);
+    withLock_(function () {
+      const cache = CacheService.getScriptCache(), key = authCacheKey_('review', ticket);
+      if (!ticket || cache.get(key) !== review.fingerprint)
+        throw new AppError('STALE', 'Review expired or changed. Preview again.');
+      cache.remove(key);
+    });
+    return deliverApplication_(readConfig_(), review.preview.from, review.base, review);
+  });
+}
+
+function deliverApplication_(cfg, ownEmail, base, review, candidates, req, job) {
   // --- 3c. Claim the job (atomic: duplicate check + PROCESSING row) ---------------------------
   const claim = claimApplication_(base);
   if (claim.duplicate) return duplicateResult_(claim.existing, base);
   const state = { id: claim.id, phase: 'claimed', warnings: claim.warnings || [] };
 
   try {
-    if (candidates.length === 0) {
+    if (!review && candidates.length === 0) {
       throw new AppError('NO_RECIPIENT',
         'No recruiter email address was found in this job post. Nothing was sent. ' +
         'If you have the recruiter\'s email, add it to the text below and tap Continue.',
         { status: STATUS.BLOCKED, data: { jobText: clip_(job.description, LIMITS.PREFILL_CHARS), jobUrl: req.canonicalUrl } });
     }
-    if (req.preferredRecipient && !candidates.some(function (c) { return c.email === req.preferredRecipient; })) {
+    if (!review && req.preferredRecipient && !candidates.some(function (c) { return c.email === req.preferredRecipient; })) {
       throw new AppError('RECIPIENT_UNVERIFIED', 'That address is not in the job text, so it cannot be used. Nothing was sent.',
         { status: STATUS.BLOCKED });
     }
 
     // --- 3d. Resume (validated once; the SAME bytes go to Gemini and to the attachment) --------
-    const resume = loadResume_(cfg.folderId);
+    const resume = review ? review.resume : loadResume_(cfg.folderId);
     state.warnings = state.warnings.concat(resume.warnings);
 
     // --- 3e/3f. AI draft + hard validation of everything the AI returned -----------------------
-    const drafted = draftEmail_(cfg, job, candidates, resume, req.preferredRecipient);
+    const drafted = review || draftEmail_(cfg, job, candidates, resume, req.preferredRecipient);
     const gen = drafted.gen, email = drafted.email;
 
     // --- 3g. Pre-send guards, then commit (row -> UNKNOWN) and send ---------------------------
@@ -1702,13 +1767,13 @@ function normalizeFolderId_(v) {
   return /^[A-Za-z0-9_\-]{10,100}$/.test(s) ? s : '';
 }
 
-function requireConfig_() {
+function requireConfig_(assistant) {
   candidate_();
   const cfg = readConfig_();
-  if (!cfg.apiKey) {
+  if (!assistant && !cfg.apiKey) {
     throw new AppError('SETUP_KEY', 'The Gemini API key is not set. In the Apps Script project open Project Settings, then Script properties, and add GEMINI_API_KEY.');
   }
-  if (!/^[\x21-\x7E]{20,200}$/.test(cfg.apiKey)) {
+  if (!assistant && !/^[\x21-\x7E]{20,200}$/.test(cfg.apiKey)) {
     throw new AppError('SETUP_KEY', 'GEMINI_API_KEY looks malformed. Paste only the key, with no spaces or quotes.');
   }
   if (!cfg.folderId) {
@@ -2005,11 +2070,12 @@ function containsIgnoreCase_(hay, needle) {
 
 /** Run once after adding the Script properties. Safe to run again: it never creates a second history sheet. */
 function setup() { return diagnose_(true); }
+function setupAssistant() { return diagnose_(true, true); }
 
 /** Read-only health check. Run it any time something seems wrong. */
 function selfTest() { return diagnose_(false); }
 
-function diagnose_(create) {
+function diagnose_(create, assistant) {
   CURRENT_REF = 'SETUP';
   const lines = [];
   let failures = 0;
@@ -2024,7 +2090,8 @@ function diagnose_(create) {
   catch (e) { bad(e instanceof AppError ? e.userMessage : 'Applicant configuration is invalid.'); }
 
   let cfg = readConfig_();
-  if (!cfg.apiKey) bad('GEMINI_API_KEY is missing (Project Settings > Script properties).');
+  if (assistant) note('Assistant setup skips Gemini.');
+  else if (!cfg.apiKey) bad('GEMINI_API_KEY is missing (Project Settings > Script properties).');
   else if (!/^[\x21-\x7E]{20,200}$/.test(cfg.apiKey)) bad('GEMINI_API_KEY looks malformed (remove spaces or quotes).');
   else ok('GEMINI_API_KEY is set (' + cfg.apiKey.length + ' characters, value not shown). Model: ' + cfg.model);
 
@@ -2075,7 +2142,7 @@ function diagnose_(create) {
     }
   }
 
-  if (cfg.apiKey) {
+  if (!assistant && cfg.apiKey) {
     try {
       const res = geminiPing_(cfg);
       if (res.ok) {

@@ -146,6 +146,17 @@
     <ul id="resultNotes" class="notes" hidden></ul>
   </section>
 
+  <details id="assistant" class="recent" hidden>
+    <summary>Review assistant draft</summary>
+    <p>No Gemini key needed. Copy the post yourself and verify all claims, addresses and the Drive PDF before sending.</p>
+    <label for="original">Original hiring text</label>
+    <textarea id="original" maxlength="60000" spellcheck="false"></textarea>
+    <label for="draft">Assistant JSON</label>
+    <textarea id="draft" maxlength="16000" spellcheck="false"></textarea>
+    <button id="previewDraft" class="btn" type="button">Check history and preview</button>
+    <pre id="review" style="white-space:pre-wrap;overflow-wrap:anywhere" aria-live="polite"></pre>
+    <button id="approve" class="btn" type="button" hidden>Confirm and send with PDF</button>
+  </details>
   <details id="recent" class="recent" hidden>
     <summary>Recent applications</summary>
     <div class="recent-tools">
@@ -244,6 +255,7 @@
     if (!s || s.ok === false) { setChip('bad', 'Not available'); showMessage('bad', (s && s.message) || 'The app is not available.', { ref: s && s.ref }); return; }
     state.ready = !!s.ready;
     state.isOwner = s.role === 'owner';
+    $('assistant').hidden = !state.isOwner;
     el.recent.hidden = !state.isOwner;
     el.version.textContent = s.version ? 'Version ' + s.version : '';
     clear(el.issuesList);
@@ -441,6 +453,44 @@
   el.link.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); applyClicked(); } });
   el.link.addEventListener('focus', function () { nudge(el.link); });
   el.manualText.addEventListener('focus', function () { nudge(el.manualText); });
+  function resetDraft() {
+    $('approve').hidden = true;
+    $('approve').onclick = null;
+    $('review').textContent = '';
+  }
+  ['original','draft'].forEach(function(id) { $(id).addEventListener('input', resetDraft); });
+  function draftBusy(busy) {
+    ['original','draft','previewDraft','approve'].forEach(function(id) { $(id).disabled = busy; });
+  }
+  function draftResult(message) {
+    resetDraft();
+    draftBusy(false);
+    $('review').textContent = message;
+  }
+  $('previewDraft').onclick = function() {
+    var post = $('original').value, raw = $('draft').value;
+    resetDraft();
+    draftBusy(true);
+    api().withFailureHandler(function() { draftResult('Preview failed. Nothing sent.'); })
+      .withSuccessHandler(function(r) {
+        if (!r.ok) return draftResult(r.message);
+        draftResult(Object.keys(r.preview).map(function(k) {
+          return k + ': ' + r.preview[k];
+        }).join('\n') + '\n\nEnd of preview. Approval expires in five minutes.');
+        $('approve').hidden = false;
+        $('approve').onclick = function() {
+          if (!window.confirm("Send this application and the reviewed PDF to " + [r.preview.to].concat(r.preview.cc).join(", ") + "?")) return;
+          draftBusy(true);
+          $('approve').hidden = true;
+          api().withFailureHandler(function() { draftResult('Delivery uncertain. Check Sent and history before retrying.'); })
+            .withSuccessHandler(function(result) {
+              draftResult([result.message].concat(result.warnings || []).join('\n'));
+              if (result.ok) { $('original').value = ''; $('draft').value = ''; }
+              loadRecent();
+            }).confirmAssistant(post, raw, r.ticket, authToken);
+        };
+      }).previewAssistant(post, raw, authToken);
+  };
   el.recentRefresh.addEventListener('click', loadRecent);
   $('historyWriteTest').addEventListener('click', function () {
     if (!state.isOwner || state.busy || !window.confirm('Test history append and update? One labelled diagnostic row will remain. No email will be sent.')) return;
